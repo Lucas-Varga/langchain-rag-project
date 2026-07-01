@@ -1,10 +1,18 @@
 from pathlib import Path
 from langchain_unstructured import UnstructuredLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_community.vectorstores.utils import filter_complex_metadata
+from langchain_chroma import Chroma 
+from langchain_openai import OpenAIEmbeddings
+from dotenv import load_dotenv
 
-def criardb():
+load_dotenv()
+
+def criar_db():
     documentos = carregar_documentos("base")
-    return print(documentos)
+    chunks = dividir_chunks(documentos)
+    chunksFiltrados = filter_complex_metadata(chunks)
+    vetorizar_chunks(chunksFiltrados)
 
 
 def carregar_documentos(caminho_pasta: str = "base") -> list:
@@ -33,14 +41,16 @@ def dividir_chunks(documentos):
     separador_documentos = RecursiveCharacterTextSplitter(
          chunk_size=2000,
          chunk_overlap=500,
-         lenth_function=len,
+         length_function=len,
          add_start_index=True
     )
     chunks = separador_documentos.split_documents(documentos)
+    print("tamanho dos chunks", len(chunks))
     return chunks
 
 
-def vetorizar_chunks(cunks):
-    pass
+def vetorizar_chunks(chunks):
+    db = Chroma.from_documents(chunks, OpenAIEmbeddings(), persist_directory="db")
+    print("db criado")
 
-criardb()
+criar_db()

@@ -7,3 +7,13 @@ bibliotecas
 ./bibliotecas
 /bibliotecas
 .bibliotecas
+
+env
+./env
+/env
+.env
+
+db
+./db
+/db
+.db
